@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 Ortam İzleme ve Kontrol Paneli</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --temp: #fb923c;
+      --hum: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-badge.online {
+      color: #dcfce7;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .status-badge.online .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+    }
+
+    .status-badge.offline {
+      color: #fee2e2;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .status-badge.offline .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .card.full {
+      grid-column: 1 / -1;
+    }
+
+    .card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .metric-value {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .metric-value.temp {
+      color: var(--temp);
+    }
+
+    .metric-value.hum {
+      color: var(--hum);
+    }
+
+    .metric-unit {
+      font-size: 1.25rem;
+      font-weight: 600;
+      opacity: 0.8;
+      margin-left: 4px;
+    }
+
+    .led-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .led-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .led-indicator {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      transition: all 0.25s ease;
+    }
+
+    .led-indicator.on {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.5);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.25);
+    }
+
+    .led-state-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .led-subtext {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-on {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-on:hover:not(:disabled) {
+      background: #4ade80;
+    }
+
+    .btn-off {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-off:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    footer {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-value {
+        font-size: 2.3rem;
+      }
+
+      .btn-group {
+        width: 100%;
+      }
+
+      .btn-group button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="title-group">
+        <h1>ESP32 Ortam İzleme Paneli</h1>
+        <p>Firebase Realtime Database ile canlı sensör verileri ve LED kontrolü</p>
+      </div>
+      <div id="connBadge" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="connText">Bağlanıyor...</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-label">
+          <span>Sıcaklık</span>
+          <span>DHT11 • °C</span>
+        </div>
+        <div class="metric-value temp">
+          <span id="tempValue">--</span><span class="metric-unit">°C</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          <span>Nem</span>
+          <span>DHT11 • %</span>
+        </div>
+        <div class="metric-value hum">
+          <span id="humValue">--</span><span class="metric-unit">%</span>
+        </div>
+      </article>
+
+      <article class="card full">
+        <div class="card-label">
+          <span>Dahili LED Kontrolü</span>
+          <span>GPIO 2</span>
+        </div>
+        <div class="led-row">
+          <div class="led-info">
+            <div id="ledIcon" class="led-indicator">💡</div>
+            <div>
+              <div id="ledStateText" class="led-state-text">Bilinmiyor</div>
+              <div class="led-subtext">Veritabanı yolu: <code>/Led_Durumu</code></div>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btnLedOn" class="btn-on" type="button">LED Aç</button>
+            <button id="btnLedOff" class="btn-off" type="button">LED Kapat</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <span>Son güncelleme: <strong id="lastUpdated">Henüz veri yok</strong></span>
+      <span>ESP32 + Firebase RTDB</span>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://isi-sicaklik-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const connBadge = document.getElementById("connBadge");
+    const connText = document.getElementById("connText");
+    const tempValue = document.getElementById("tempValue");
+    const humValue = document.getElementById("humValue");
+    const ledIcon = document.getElementById("ledIcon");
+    const ledStateText = document.getElementById("ledStateText");
+    const btnLedOn = document.getElementById("btnLedOn");
+    const btnLedOff = document.getElementById("btnLedOff");
+    const lastUpdated = document.getElementById("lastUpdated");
+
+    function updateLastSeen() {
+      const now = new Date();
+      lastUpdated.textContent = now.toLocaleTimeString("tr-TR");
+    }
+
+    onValue(ref(db, ".info/connected"), (snapshot) => {
+      const connected = Boolean(snapshot.val());
+      connBadge.classList.toggle("online", connected);
+      connBadge.classList.toggle("offline", !connected);
+      connText.textContent = connected ? "Online" : "Offline";
+    });
+
+    onValue(ref(db, "/Ortam/Sicaklik"), (snapshot) => {
+      const val = snapshot.val();
+      if (typeof val === "number") {
+        tempValue.textContent = val.toFixed(1);
+        updateLastSeen();
+      }
+    });
+
+    onValue(ref(db, "/Ortam/Nem"), (snapshot) => {
+      const val = snapshot.val();
+      if (typeof val === "number") {
+        humValue.textContent = val.toFixed(1);
+        updateLastSeen();
+      }
+    });
+
+    onValue(ref(db, "/Led_Durumu"), (snapshot) => {
+      const raw = snapshot.val();
+      const state = typeof raw === "string" ? raw.replace(/"/g, "").trim().toLowerCase() : "";
+      const isOn = state === "acik";
+      ledIcon.classList.toggle("on", isOn);
+      ledStateText.textContent = isOn ? "Açık" : state === "kapali" ? "Kapalı" : "Bilinmiyor";
+    });
+
+    async function setLedState(state) {
+      btnLedOn.disabled = true;
+      btnLedOff.disabled = true;
+      try {
+        await set(ref(db, "/Led_Durumu"), state);
+      } catch (err) {
+        console.error("LED durumu güncellenemedi:", err);
+        alert("LED durumu güncellenemedi. Firebase izinlerini kontrol edin.");
+      } finally {
+        btnLedOn.disabled = false;
+        btnLedOff.disabled = false;
+      }
+    }
+
+    btnLedOn.addEventListener("click", () => setLedState("acik"));
+    btnLedOff.addEventListener("click", () => setLedState("kapali"));
+  </script>
+</body>
+</html>
