@@ -1,13 +1,13 @@
-# 🌤️ ESP32 & Firebase IoT Ortam İzleme ve Kontrol Sistemi
+#  ESP32 & Firebase IoT Ortam İzleme ve Kontrol Sistemi
 
 ESP32 mikrodenetleyicisi, DHT11 sıcaklık/nem sensörü ve Firebase Realtime Database kullanılarak geliştirilmiş gerçek zamanlı ortam izleme ve uzaktan LED kontrol projesi.
 
-## 🚀 Özellikler
+##  Özellikler
 * **Canlı Veri Takibi:** Ortam sıcaklığı (°C) ve nem (%) değerlerini 2 saniyede bir Firebase Realtime Database'e aktarır.
 * **Uzaktan Kontrol:** Web arayüzü üzerinden ESP32 üzerindeki dahili LED'i (GPIO 2) gecikmesiz olarak açıp kapatır.
 * **Responsive Arayüz:** Mobil ve masaüstü tarayıcılarla uyumlu karanlık tema kontrol paneli.
 
-## 📁 Klasör Yapısı
+##  Klasör Yapısı
 
 ```text
 esp32-firebase-ortam-izleme/
@@ -20,7 +20,7 @@ esp32-firebase-ortam-izleme/
 └── README.md
 ```
 
-## 🛠️ Donanım ve Pin Bağlantıları
+##  Donanım ve Pin Bağlantıları
 
 | Bileşen | Pin | ESP32 Pini |
 | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ esp32-firebase-ortam-izleme/
 | **DHT11** | DATA (Out) | `GPIO 4 (D4)` |
 | **Dahili LED** | - | `GPIO 2 (D2)` |
 
-## 📦 Kurulum
+##  Kurulum
 
 ### 1. Firebase Ayarları
 1. [Firebase Console](https://console.firebase.google.com/) üzerinden yeni bir proje oluşturun.
