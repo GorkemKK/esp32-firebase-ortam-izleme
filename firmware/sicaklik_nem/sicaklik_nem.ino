@@ -5,7 +5,7 @@
 #include <WiFiClientSecure.h>
 #include <FirebaseClient.h>
 #include "DHT.h"
-#include "config.h" // Hassas bilgileri buradan çeker
+#include "config.h"
 
 #define DHTPIN 4
 #define DHTTYPE DHT11
@@ -26,15 +26,15 @@ unsigned long lastSendTime = 0;
 void processData(AsyncResult &aResult) {
   if (!aResult.isResult()) return;
   if (aResult.isError()) {
-    Serial.printf("Hata: %s (kod: %d)\n", aResult.error().message().c_str(), aResult.error().code());
+    Serial.printf("Firebase error: %s (code: %d)\n", aResult.error().message().c_str(), aResult.error().code());
   }
   if (aResult.available()) {
     if (aResult.uid() == "get_led") {
-      String durum = aResult.c_str();
-      durum.replace("\"", "");
-      if (durum == "acik") {
+      String state = aResult.c_str();
+      state.replace("\"", "");
+      if (state == "acik") {
         digitalWrite(LED_PIN, HIGH);
-      } else if (durum == "kapali") {
+      } else if (state == "kapali") {
         digitalWrite(LED_PIN, LOW);
       }
     }
@@ -53,7 +53,7 @@ void setup() {
     delay(500);
     Serial.print(".");
   }
-  Serial.println("\nWiFi Baglandi");
+  Serial.println("\nWiFi connected");
 
   ssl_client.setInsecure();
 
@@ -70,15 +70,15 @@ void loop() {
 
     Database.get(aClient, "/Led_Durumu", processData, false, "get_led");
 
-    float nem = dht.readHumidity();
-    float sicaklik = dht.readTemperature();
+    float humidity = dht.readHumidity();
+    float temperature = dht.readTemperature();
 
-    if (!isnan(nem) && !isnan(sicaklik)) {
-      Database.set<float>(aClient, "/Ortam/Sicaklik", sicaklik, processData, "set_temp");
-      Database.set<float>(aClient, "/Ortam/Nem", nem, processData, "set_hum");
-      Serial.printf("Gonderildi -> Sicaklik: %.1f C, Nem: %.1f %%\n", sicaklik, nem);
+    if (!isnan(humidity) && !isnan(temperature)) {
+      Database.set<float>(aClient, "/Ortam/Sicaklik", temperature, processData, "set_temp");
+      Database.set<float>(aClient, "/Ortam/Nem", humidity, processData, "set_hum");
+      Serial.printf("Sent -> Temp: %.1f C, Humidity: %.1f %%\n", temperature, humidity);
     } else {
-      Serial.println("Sensor okuma hatasi");
+      Serial.println("DHT11 sensor read failed");
     }
   }
 }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESP32 Ortam İzleme ve Kontrol Paneli</title>
+  <title>ESP32 Environment Monitor</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -273,19 +273,19 @@
   <main class="container">
     <header>
       <div class="title-group">
-        <h1>ESP32 Ortam İzleme Paneli</h1>
-        <p>Firebase Realtime Database ile canlı sensör verileri ve LED kontrolü</p>
+        <h1>ESP32 Environment Monitor</h1>
+        <p>Live sensor telemetry and LED control via Firebase Realtime Database</p>
       </div>
       <div id="connBadge" class="status-badge">
         <span class="status-dot"></span>
-        <span id="connText">Bağlanıyor...</span>
+        <span id="connText">Connecting...</span>
       </div>
     </header>
 
     <section class="grid">
       <article class="card">
         <div class="card-label">
-          <span>Sıcaklık</span>
+          <span>Temperature</span>
           <span>DHT11 • °C</span>
         </div>
         <div class="metric-value temp">
@@ -295,7 +295,7 @@
 
       <article class="card">
         <div class="card-label">
-          <span>Nem</span>
+          <span>Humidity</span>
           <span>DHT11 • %</span>
         </div>
         <div class="metric-value hum">
@@ -305,27 +305,33 @@
 
       <article class="card full">
         <div class="card-label">
-          <span>Dahili LED Kontrolü</span>
+          <span>Onboard LED Control</span>
           <span>GPIO 2</span>
         </div>
         <div class="led-row">
           <div class="led-info">
-            <div id="ledIcon" class="led-indicator">💡</div>
+            <div id="ledIcon" class="led-indicator" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+              </svg>
+            </div>
             <div>
-              <div id="ledStateText" class="led-state-text">Bilinmiyor</div>
-              <div class="led-subtext">Veritabanı yolu: <code>/Led_Durumu</code></div>
+              <div id="ledStateText" class="led-state-text">Unknown</div>
+              <div class="led-subtext">Database path: <code>/Led_Durumu</code></div>
             </div>
           </div>
           <div class="btn-group">
-            <button id="btnLedOn" class="btn-on" type="button">LED Aç</button>
-            <button id="btnLedOff" class="btn-off" type="button">LED Kapat</button>
+            <button id="btnLedOn" class="btn-on" type="button">Turn On</button>
+            <button id="btnLedOff" class="btn-off" type="button">Turn Off</button>
           </div>
         </div>
       </article>
     </section>
 
     <footer>
-      <span>Son güncelleme: <strong id="lastUpdated">Henüz veri yok</strong></span>
+      <span>Last update: <strong id="lastUpdated">Waiting for data</strong></span>
       <span>ESP32 + Firebase RTDB</span>
     </footer>
   </main>
@@ -353,7 +359,7 @@
 
     function updateLastSeen() {
       const now = new Date();
-      lastUpdated.textContent = now.toLocaleTimeString("tr-TR");
+      lastUpdated.textContent = now.toLocaleTimeString("en-US", { hour12: false });
     }
 
     onValue(ref(db, ".info/connected"), (snapshot) => {
@@ -384,7 +390,7 @@
       const state = typeof raw === "string" ? raw.replace(/"/g, "").trim().toLowerCase() : "";
       const isOn = state === "acik";
       ledIcon.classList.toggle("on", isOn);
-      ledStateText.textContent = isOn ? "Açık" : state === "kapali" ? "Kapalı" : "Bilinmiyor";
+      ledStateText.textContent = isOn ? "On" : state === "kapali" ? "Off" : "Unknown";
     });
 
     async function setLedState(state) {
@@ -393,8 +399,8 @@
       try {
         await set(ref(db, "/Led_Durumu"), state);
       } catch (err) {
-        console.error("LED durumu güncellenemedi:", err);
-        alert("LED durumu güncellenemedi. Firebase izinlerini kontrol edin.");
+        console.error("Failed to update LED state:", err);
+        alert("Failed to update LED state. Check your Firebase Realtime Database rules.");
       } finally {
         btnLedOn.disabled = false;
         btnLedOff.disabled = false;
