@@ -1,13 +1,14 @@
-#  ESP32 & Firebase IoT Ortam İzleme ve Kontrol Sistemi
+# ESP32 & Firebase Environment Monitor
 
-ESP32 mikrodenetleyicisi, DHT11 sıcaklık/nem sensörü ve Firebase Realtime Database kullanılarak geliştirilmiş gerçek zamanlı ortam izleme ve uzaktan LED kontrol projesi.
+Real-time temperature/humidity monitoring and remote LED control built with an ESP32, a DHT11 sensor, and Firebase Realtime Database.
 
-##  Özellikler
-* **Canlı Veri Takibi:** Ortam sıcaklığı (°C) ve nem (%) değerlerini 2 saniyede bir Firebase Realtime Database'e aktarır.
-* **Uzaktan Kontrol:** Web arayüzü üzerinden ESP32 üzerindeki dahili LED'i (GPIO 2) gecikmesiz olarak açıp kapatır.
-* **Responsive Arayüz:** Mobil ve masaüstü tarayıcılarla uyumlu karanlık tema kontrol paneli.
+## Features
 
-##  Klasör Yapısı
+- Reads ambient temperature (°C) and humidity (%) from a DHT11 sensor every 2 seconds and pushes updates to Firebase Realtime Database.
+- Controls the ESP32 onboard LED (`GPIO 2`) remotely from a single-page web dashboard.
+- Displays live connection status and last-updated timestamp in a responsive dark UI.
+
+## Repository Structure
 
 ```text
 esp32-firebase-ortam-izleme/
@@ -16,33 +17,47 @@ esp32-firebase-ortam-izleme/
 │       ├── sicaklik_nem.ino
 │       └── config.example.h
 ├── index.html
-├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
-##  Donanım ve Pin Bağlantıları
+## Hardware Wiring
 
-| Bileşen | Pin | ESP32 Pini |
-| :--- | :--- | :--- |
-| **DHT11** | VCC (+) | `3V3` |
-| **DHT11** | GND (-) | `GND` |
-| **DHT11** | DATA (Out) | `GPIO 4 (D4)` |
-| **Dahili LED** | - | `GPIO 2 (D2)` |
+| Component | Pin | ESP32 Pin |
+| --- | --- | --- |
+| DHT11 | VCC (+) | `3V3` |
+| DHT11 | GND (-) | `GND` |
+| DHT11 | DATA | `GPIO 4 (D4)` |
+| Onboard LED | - | `GPIO 2 (D2)` |
 
-##  Kurulum
+## Firebase Data Schema
 
-### 1. Firebase Ayarları
-1. [Firebase Console](https://console.firebase.google.com/) üzerinden yeni bir proje oluşturun.
-2. **Realtime Database** oluşturun (ABD sunucusu `us-central1` önerilir).
-3. Veritabanı URL'sini kopyalayın.
+The firmware and web dashboard communicate over the following Realtime Database paths:
 
-### 2. ESP32 Yazılımı (Firmware)
-1. Arduino IDE Kütüphane Yöneticisi'nden şu kütüphaneleri kurun:
-   * `FirebaseClient` (Mobizt)
-   * `DHT sensor library` (Adafruit)
-2. `firmware/sicaklik_nem/config.example.h` dosyasını aynı klasörde `config.h` adıyla kopyalayın ve kendi Wi-Fi ile Firebase bilgilerinizi girin.
-3. `firmware/sicaklik_nem/sicaklik_nem.ino` dosyasını Arduino IDE ile açıp ESP32 kartına yükleyin.
+- `/Ortam/Sicaklik` (`number`): Latest temperature reading in Celsius
+- `/Ortam/Nem` (`number`): Latest relative humidity percentage
+- `/Led_Durumu` (`string`): Target LED state (`"acik"` or `"kapali"`)
 
-### 3. Web Arayüzü
-1. `index.html` dosyasındaki `databaseURL` alanına kendi Firebase Realtime Database adresinizi yazın.
-2. Dosyayı tarayıcıda açın veya **GitHub Pages** üzerinden yayınlayın.
+## Setup
+
+### 1. Firebase
+
+1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Realtime Database** and copy the database URL.
+
+### 2. Firmware (ESP32)
+
+1. Install the following libraries via the Arduino IDE Library Manager:
+   - `FirebaseClient` (Mobizt)
+   - `DHT sensor library` (Adafruit)
+2. Copy `firmware/sicaklik_nem/config.example.h` to `firmware/sicaklik_nem/config.h` and fill in your Wi-Fi credentials and `DATABASE_URL` (`config.h` is ignored by Git).
+3. Open `firmware/sicaklik_nem/sicaklik_nem.ino` in Arduino IDE and flash it to your ESP32 board.
+
+### 3. Web Dashboard
+
+1. Update `databaseURL` in `index.html` with your Firebase Realtime Database URL.
+2. Open `index.html` in a browser or deploy it via GitHub Pages.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
