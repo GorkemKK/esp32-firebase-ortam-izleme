@@ -2,7 +2,6 @@
 
 A small IoT project built with an ESP32, a DHT11 sensor, and Firebase Realtime Database to track room temperature and humidity and toggle the onboard LED remotely from a browser.
 
-You can check the live dashboard on [GitHub Pages](https://gorkemkk.github.io/esp32-firebase-ortam-izleme/).
 
 ### What it does
 
