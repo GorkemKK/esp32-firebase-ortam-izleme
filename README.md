@@ -1,27 +1,18 @@
-# ESP32 & Firebase Environment Monitor
+### ESP32 & Firebase Environment Monitor
 
-Real-time temperature/humidity monitoring and remote LED control built with an ESP32, a DHT11 sensor, and Firebase Realtime Database.
+A small IoT project built with an ESP32, a DHT11 sensor, and Firebase Realtime Database to track room temperature and humidity and toggle the onboard LED remotely from a browser.
 
-## Features
+You can check the live dashboard on [GitHub Pages](https://gorkemkk.github.io/esp32-firebase-ortam-izleme/).
 
-- Reads ambient temperature (°C) and humidity (%) from a DHT11 sensor every 2 seconds and pushes updates to Firebase Realtime Database.
-- Controls the ESP32 onboard LED (`GPIO 2`) remotely from a single-page web dashboard.
-- Displays live connection status and last-updated timestamp in a responsive dark UI.
+### What it does
 
-## Repository Structure
+Every 2 seconds, the ESP32 reads temperature (°C) and relative humidity (%) from the DHT11 sensor and writes them to Firebase Realtime Database under `/Ortam/Sicaklik` and `/Ortam/Nem`.
 
-```text
-esp32-firebase-ortam-izleme/
-├── firmware/
-│   └── sicaklik_nem/
-│       ├── sicaklik_nem.ino
-│       └── config.example.h
-├── index.html
-├── LICENSE
-└── README.md
-```
+On the same loop, it checks `/Led_Durumu` (`"acik"` or `"kapali"`) and switches the onboard LED on `GPIO 2` accordingly.
 
-## Hardware Wiring
+The web dashboard is a single `index.html` file with no build step or backend server required. It connects directly to Firebase to show live readings, connection status, the last update time, and buttons to toggle the LED.
+
+### Hardware wiring
 
 | Component | Pin | ESP32 Pin |
 | --- | --- | --- |
@@ -30,34 +21,14 @@ esp32-firebase-ortam-izleme/
 | DHT11 | DATA | `GPIO 4 (D4)` |
 | Onboard LED | - | `GPIO 2 (D2)` |
 
-## Firebase Data Schema
+### Setup
 
-The firmware and web dashboard communicate over the following Realtime Database paths:
+Create a project in the [Firebase Console](https://console.firebase.google.com/), enable Realtime Database, and copy your database URL.
 
-- `/Ortam/Sicaklik` (`number`): Latest temperature reading in Celsius
-- `/Ortam/Nem` (`number`): Latest relative humidity percentage
-- `/Led_Durumu` (`string`): Target LED state (`"acik"` or `"kapali"`)
+In the Arduino IDE Library Manager, install `FirebaseClient` (Mobizt) and `DHT sensor library` (Adafruit). Copy `firmware/sicaklik_nem/config.example.h` to `firmware/sicaklik_nem/config.h` and enter your Wi-Fi credentials along with `DATABASE_URL`. The `config.h` file is listed in `.gitignore`, so it stays local.
 
-## Setup
+Open `firmware/sicaklik_nem/sicaklik_nem.ino` in Arduino IDE and flash it to your ESP32 board. For the web panel, update `databaseURL` inside `index.html` with your database address and open the file in a browser or publish it with GitHub Pages.
 
-### 1. Firebase
+### License
 
-1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
-2. Enable **Realtime Database** and copy the database URL.
-
-### 2. Firmware (ESP32)
-
-1. Install the following libraries via the Arduino IDE Library Manager:
-   - `FirebaseClient` (Mobizt)
-   - `DHT sensor library` (Adafruit)
-2. Copy `firmware/sicaklik_nem/config.example.h` to `firmware/sicaklik_nem/config.h` and fill in your Wi-Fi credentials and `DATABASE_URL` (`config.h` is ignored by Git).
-3. Open `firmware/sicaklik_nem/sicaklik_nem.ino` in Arduino IDE and flash it to your ESP32 board.
-
-### 3. Web Dashboard
-
-1. Update `databaseURL` in `index.html` with your Firebase Realtime Database URL.
-2. Open `index.html` in a browser or deploy it via GitHub Pages.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
