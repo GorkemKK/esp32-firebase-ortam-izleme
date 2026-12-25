@@ -2,14 +2,13 @@
 
 A small IoT project built with an ESP32, a DHT11 sensor, and Firebase Realtime Database to track room temperature and humidity and toggle the onboard LED remotely from a browser.
 
-
 ### What it does
 
-Every 2 seconds, the ESP32 reads temperature (°C) and relative humidity (%) from the DHT11 sensor and writes them to Firebase Realtime Database under `/Ortam/Sicaklik` and `/Ortam/Nem`.
+Every 2 seconds, the ESP32 reads temperature (°C) and relative humidity (%) from the DHT11 sensor and writes them atomically to `/Ortam` along with a Firebase server timestamp (`UpdatedAt`).
 
-On the same loop, it checks `/Led_Durumu` (`"acik"` or `"kapali"`) and switches the onboard LED on `GPIO 2` accordingly.
+On the same loop, it reads `/Led_Durumu` (`"acik"` or `"kapali"`) and switches the onboard LED on `GPIO 2` accordingly.
 
-The web dashboard is a single `index.html` file with no build step or backend server required. It connects directly to Firebase to show live readings, connection status, the last update time, and buttons to toggle the LED.
+The web dashboard is a single `index.html` file with no build step or backend server required. Both the ESP32 and the browser sign in with Firebase Email/Password authentication. The status badge reflects whether the ESP32 has reported a reading within the last 10 seconds based on the server timestamp in `/Ortam/UpdatedAt` (adjusted with `.info/serverTimeOffset`), rather than just the browser's connection to Firebase. If the device stops sending updates, the badge switches to offline and the displayed reading is marked stale along with its actual last-seen timestamp.
 
 ### Hardware wiring
 
@@ -22,11 +21,13 @@ The web dashboard is a single `index.html` file with no build step or backend se
 
 ### Setup
 
-Create a project in the [Firebase Console](https://console.firebase.google.com/), enable Realtime Database, and copy your database URL.
+Create a project in the [Firebase Console](https://console.firebase.google.com/), enable Realtime Database, and enable Email/Password under Authentication. Create user accounts in the Authentication console (you can use separate accounts for the ESP32 and the web dashboard, or one account for both) and note their User UIDs along with your project's Web API Key and Realtime Database URL.
 
-In the Arduino IDE Library Manager, install `FirebaseClient` (Mobizt) and `DHT sensor library` (Adafruit). Copy `firmware/sicaklik_nem/config.example.h` to `firmware/sicaklik_nem/config.h` and enter your Wi-Fi credentials along with `DATABASE_URL`. The `config.h` file is listed in `.gitignore`, so it stays local.
+Copy the rules from `database.rules.json` into Realtime Database Rules in the Firebase Console, replace `YOUR_ESP32_UID` and `YOUR_WEB_USER_UID` with your actual UIDs, and publish them. Pinning UIDs in the rules ensures nobody else can read or write your database even if they know the database URL and Web API key.
 
-Open `firmware/sicaklik_nem/sicaklik_nem.ino` in Arduino IDE and flash it to your ESP32 board. For the web panel, update `databaseURL` inside `index.html` with your database address and open the file in a browser or publish it with GitHub Pages.
+In the Arduino IDE Library Manager, install `FirebaseClient` (Mobizt) and `DHT sensor library` (Adafruit). Copy `firmware/sicaklik_nem/config.example.h` to `firmware/sicaklik_nem/config.h` and fill in your Wi-Fi credentials, `DATABASE_URL`, `API_KEY`, `USER_EMAIL`, and `USER_PASSWORD`. The `config.h` file is listed in `.gitignore`, so it stays local. Open `firmware/sicaklik_nem/sicaklik_nem.ino` in Arduino IDE and flash it to your ESP32.
+
+For the web panel, open `index.html` locally or through GitHub Pages and enter your Firebase Web API Key, Realtime Database URL, email, and password on the sign-in screen. The API key and database URL are saved locally in your browser so you only need to enter them once, while passwords are never stored in `localStorage`.
 
 ### License
 

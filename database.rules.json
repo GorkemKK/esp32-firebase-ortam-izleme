@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "Ortam": {
+      ".read": "auth != null && (auth.uid === 'YOUR_WEB_USER_UID' || auth.uid === 'YOUR_ESP32_UID')",
+      ".write": "auth != null && auth.uid === 'YOUR_ESP32_UID'",
+      ".validate": "newData.hasChildren(['Sicaklik', 'Nem', 'UpdatedAt'])",
+      "Sicaklik": {
+        ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 100"
+      },
+      "Nem": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+      },
+      "UpdatedAt": {
+        ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 10000"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "Led_Durumu": {
+      ".read": "auth != null && (auth.uid === 'YOUR_WEB_USER_UID' || auth.uid === 'YOUR_ESP32_UID')",
+      ".write": "auth != null && auth.uid === 'YOUR_WEB_USER_UID'",
+      ".validate": "newData.isString() && (newData.val() === 'acik' || newData.val() === 'kapali')"
+    }
+  }
+}

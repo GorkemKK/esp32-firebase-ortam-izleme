@@ -17,16 +17,20 @@ WiFiClientSecure ssl_client;
 using AsyncClient = AsyncClientClass;
 AsyncClient aClient(ssl_client);
 
+UserAuth userAuth(API_KEY, USER_EMAIL, USER_PASSWORD);
 FirebaseApp app;
 RealtimeDatabase Database;
-NoAuth noAuth;
 
 unsigned long lastSendTime = 0;
 
 void processData(AsyncResult &aResult) {
   if (!aResult.isResult()) return;
   if (aResult.isError()) {
-    Serial.printf("Firebase error: %s (code: %d)\n", aResult.error().message().c_str(), aResult.error().code());
+    Serial.printf("Firebase error (%s): %s (code: %d)\n",
+                  aResult.uid().c_str(),
+                  aResult.error().message().c_str(),
+                  aResult.error().code());
+    return;
   }
   if (aResult.available()) {
     if (aResult.uid() == "get_led") {
@@ -57,7 +61,7 @@ void setup() {
 
   ssl_client.setInsecure();
 
-  initializeApp(aClient, app, getAuth(noAuth));
+  initializeApp(aClient, app, getAuth(userAuth), processData, "authTask");
   app.getApp<RealtimeDatabase>(Database);
   Database.url(DATABASE_URL);
 }
@@ -74,8 +78,16 @@ void loop() {
     float temperature = dht.readTemperature();
 
     if (!isnan(humidity) && !isnan(temperature)) {
-      Database.set<float>(aClient, "/Ortam/Sicaklik", temperature, processData, "set_temp");
-      Database.set<float>(aClient, "/Ortam/Nem", humidity, processData, "set_hum");
+      object_t payload, objTemp, objHum, objTsVal, objTs;
+      JsonWriter writer;
+
+      writer.create(objTemp, "Sicaklik", number_t(temperature, 1));
+      writer.create(objHum, "Nem", number_t(humidity, 1));
+      writer.create(objTsVal, ".sv", string_t("timestamp"));
+      writer.create(objTs, "UpdatedAt", objTsVal);
+      writer.join(payload, 3, objTemp, objHum, objTs);
+
+      Database.set<object_t>(aClient, "/Ortam", payload, processData, "set_ortam");
       Serial.printf("Sent -> Temp: %.1f C, Humidity: %.1f %%\n", temperature, humidity);
     } else {
       Serial.println("DHT11 sensor read failed");

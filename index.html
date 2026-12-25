@@ -15,6 +15,7 @@
       --temp: #fb923c;
       --hum: #38bdf8;
       --success: #22c55e;
+      --warning: #f59e0b;
       --danger: #ef4444;
       --accent: #3b82f6;
     }
@@ -41,10 +42,130 @@
       max-width: 760px;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card.full {
+      grid-column: 1 / -1;
+    }
+
+    .card.stale {
+      opacity: 0.62;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .auth-card {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .auth-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-card .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    details.config-details {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    details.config-details summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    details.config-details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    .config-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .alert.info {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #dbeafe;
+    }
+
+    .alert.warning {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 24px;
@@ -60,6 +181,24 @@
       color: var(--muted);
       font-size: 0.9rem;
       margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
     }
 
     .status-badge {
@@ -103,23 +242,20 @@
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
     }
 
+    .status-badge.waiting {
+      color: #fef3c7;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-badge.waiting .status-dot {
+      background: var(--warning);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-    }
-
-    .card {
-      background: rgba(17, 24, 39, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    }
-
-    .card.full {
-      grid-column: 1 / -1;
     }
 
     .card-label {
@@ -130,6 +266,19 @@
       font-size: 0.9rem;
       font-weight: 500;
       margin-bottom: 14px;
+    }
+
+    .stale-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      vertical-align: middle;
     }
 
     .metric-value {
@@ -176,13 +325,14 @@
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
+      color: var(--muted);
       transition: all 0.25s ease;
     }
 
     .led-indicator.on {
       background: rgba(250, 204, 21, 0.16);
       border-color: rgba(250, 204, 21, 0.5);
+      color: #fde047;
       box-shadow: 0 0 24px rgba(250, 204, 21, 0.25);
     }
 
@@ -212,13 +362,24 @@
       transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.97);
     }
 
     button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #eff6ff;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #60a5fa;
     }
 
     .btn-on {
@@ -240,14 +401,62 @@
       background: #334155;
     }
 
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .btn-link {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      font-size: 0.82rem;
+    }
+
+    .btn-link:hover:not(:disabled) {
+      color: var(--text);
+    }
+
     footer {
       margin-top: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       color: var(--muted);
       font-size: 0.82rem;
+    }
+
+    .db-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .db-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .db-status.connected .db-dot {
+      background: var(--success);
+    }
+
+    .db-status.disconnected .db-dot {
+      background: var(--danger);
     }
 
     @media (max-width: 600px) {
@@ -266,149 +475,611 @@
       .btn-group button {
         flex: 1;
       }
+
+      .header-actions {
+        justify-content: flex-start;
+      }
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <header>
-      <div class="title-group">
-        <h1>ESP32 Environment Monitor</h1>
-        <p>Live sensor telemetry and LED control via Firebase Realtime Database</p>
-      </div>
-      <div id="connBadge" class="status-badge">
-        <span class="status-dot"></span>
-        <span id="connText">Connecting...</span>
-      </div>
-    </header>
+    <section id="authSection" class="card auth-card">
+      <h1>ESP32 Environment Monitor</h1>
+      <p class="subtitle">Sign in with your Firebase account to view sensor data and control the LED.</p>
 
-    <section class="grid">
-      <article class="card">
-        <div class="card-label">
-          <span>Temperature</span>
-          <span>DHT11 • °C</span>
-        </div>
-        <div class="metric-value temp">
-          <span id="tempValue">--</span><span class="metric-unit">°C</span>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-label">
-          <span>Humidity</span>
-          <span>DHT11 • %</span>
-        </div>
-        <div class="metric-value hum">
-          <span id="humValue">--</span><span class="metric-unit">%</span>
-        </div>
-      </article>
-
-      <article class="card full">
-        <div class="card-label">
-          <span>Onboard LED Control</span>
-          <span>GPIO 2</span>
-        </div>
-        <div class="led-row">
-          <div class="led-info">
-            <div id="ledIcon" class="led-indicator" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18h6"></path>
-                <path d="M10 22h4"></path>
-                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
-              </svg>
-            </div>
-            <div>
-              <div id="ledStateText" class="led-state-text">Unknown</div>
-              <div class="led-subtext">Database path: <code>/Led_Durumu</code></div>
-            </div>
+      <form id="loginForm" autocomplete="on">
+        <details id="configDetails" class="config-details">
+          <summary>Firebase Project Configuration</summary>
+          <p class="config-hint">
+            Saved locally in your browser (<code>localStorage</code>). Passwords are never stored.
+          </p>
+          <div class="field">
+            <label for="apiKeyInput">Web API Key</label>
+            <input id="apiKeyInput" type="text" placeholder="AIza..." autocomplete="off" />
           </div>
-          <div class="btn-group">
-            <button id="btnLedOn" class="btn-on" type="button">Turn On</button>
-            <button id="btnLedOff" class="btn-off" type="button">Turn Off</button>
+          <div class="field">
+            <label for="databaseUrlInput">Realtime Database URL</label>
+            <input id="databaseUrlInput" type="url" placeholder="https://your-project-id-default-rtdb.firebaseio.com/" autocomplete="off" />
           </div>
+        </details>
+
+        <div class="field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" placeholder="you@example.com" required autocomplete="username" />
         </div>
-      </article>
+
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <button id="btnSignIn" class="btn-primary" type="submit">Sign In</button>
+        <button id="btnClearConfig" class="btn-link hidden" type="button">Clear saved Firebase config</button>
+        <div id="authError" class="alert hidden" role="alert"></div>
+      </form>
     </section>
 
-    <footer>
-      <span>Last update: <strong id="lastUpdated">Waiting for data</strong></span>
-      <span>ESP32 + Firebase RTDB</span>
-    </footer>
+    <section id="dashboardSection" class="hidden">
+      <header>
+        <div class="title-group">
+          <h1>ESP32 Environment Monitor</h1>
+          <p>Live sensor telemetry and LED control via Firebase Realtime Database</p>
+          <div class="user-bar">
+            <span id="userEmailText"></span>
+            <button id="btnSignOut" class="btn-ghost" type="button">Sign Out</button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div id="deviceBadge" class="status-badge waiting">
+            <span class="status-dot"></span>
+            <span id="deviceStatusText">Waiting for device</span>
+          </div>
+        </div>
+      </header>
+
+      <div id="dashboardNotice" class="alert hidden" role="alert" style="margin-bottom: 16px; margin-top: 0;"></div>
+
+      <section class="grid">
+        <article id="tempCard" class="card">
+          <div class="card-label">
+            <span>Temperature <span id="tempStaleTag" class="stale-tag hidden">Stale</span></span>
+            <span>DHT11 • °C</span>
+          </div>
+          <div class="metric-value temp">
+            <span id="tempValue">--</span><span class="metric-unit">°C</span>
+          </div>
+        </article>
+
+        <article id="humCard" class="card">
+          <div class="card-label">
+            <span>Humidity <span id="humStaleTag" class="stale-tag hidden">Stale</span></span>
+            <span>DHT11 • %</span>
+          </div>
+          <div class="metric-value hum">
+            <span id="humValue">--</span><span class="metric-unit">%</span>
+          </div>
+        </article>
+
+        <article class="card full">
+          <div class="card-label">
+            <span>Onboard LED Control</span>
+            <span>GPIO 2</span>
+          </div>
+          <div class="led-row">
+            <div class="led-info">
+              <div id="ledIcon" class="led-indicator" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18h6"></path>
+                  <path d="M10 22h4"></path>
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+                </svg>
+              </div>
+              <div>
+                <div id="ledStateText" class="led-state-text">Unknown</div>
+                <div class="led-subtext">Database path: <code>/Led_Durumu</code></div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button id="btnLedOn" class="btn-on" type="button" disabled>Turn On</button>
+              <button id="btnLedOff" class="btn-off" type="button" disabled>Turn Off</button>
+            </div>
+          </div>
+          <div id="ledFeedback" class="alert hidden" role="alert"></div>
+        </article>
+      </section>
+
+      <footer>
+        <span>Last ESP32 reading: <strong id="lastUpdated">No timestamp yet</strong></span>
+        <span id="dbStatus" class="db-status disconnected">
+          <span class="db-dot"></span>
+          <span id="dbStatusText">DB Disconnected</span>
+        </span>
+      </footer>
+    </section>
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-    const firebaseConfig = {
-      databaseURL: "https://isi-sicaklik-default-rtdb.firebaseio.com/"
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      databaseURL: ""
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const STORAGE_KEY = "esp32_firebase_config";
+    const DEVICE_TIMEOUT_MS = 10000;
 
-    const connBadge = document.getElementById("connBadge");
-    const connText = document.getElementById("connText");
+    const authSection = document.getElementById("authSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const loginForm = document.getElementById("loginForm");
+    const configDetails = document.getElementById("configDetails");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const databaseUrlInput = document.getElementById("databaseUrlInput");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const btnSignIn = document.getElementById("btnSignIn");
+    const btnClearConfig = document.getElementById("btnClearConfig");
+    const authError = document.getElementById("authError");
+
+    const userEmailText = document.getElementById("userEmailText");
+    const btnSignOut = document.getElementById("btnSignOut");
+    const deviceBadge = document.getElementById("deviceBadge");
+    const deviceStatusText = document.getElementById("deviceStatusText");
+    const dashboardNotice = document.getElementById("dashboardNotice");
+    const tempCard = document.getElementById("tempCard");
+    const humCard = document.getElementById("humCard");
+    const tempStaleTag = document.getElementById("tempStaleTag");
+    const humStaleTag = document.getElementById("humStaleTag");
     const tempValue = document.getElementById("tempValue");
     const humValue = document.getElementById("humValue");
     const ledIcon = document.getElementById("ledIcon");
     const ledStateText = document.getElementById("ledStateText");
     const btnLedOn = document.getElementById("btnLedOn");
     const btnLedOff = document.getElementById("btnLedOff");
+    const ledFeedback = document.getElementById("ledFeedback");
     const lastUpdated = document.getElementById("lastUpdated");
+    const dbStatus = document.getElementById("dbStatus");
+    const dbStatusText = document.getElementById("dbStatusText");
 
-    function updateLastSeen() {
-      const now = new Date();
-      lastUpdated.textContent = now.toLocaleTimeString("en-US", { hour12: false });
+    let firebaseApp = null;
+    let auth = null;
+    let db = null;
+    let activeConfigKey = "";
+    let authUnsubscribe = null;
+    let dbUnsubscribers = [];
+    let statusInterval = null;
+
+    let dbConnected = false;
+    let serverTimeOffset = 0;
+    let lastDeviceTimestamp = null;
+    let hasReading = false;
+    let isWritingLed = false;
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.apiKey === "string" && typeof parsed.databaseURL === "string") {
+          return {
+            apiKey: parsed.apiKey.trim(),
+            databaseURL: parsed.databaseURL.trim()
+          };
+        }
+      } catch {
+        return null;
+      }
+      return null;
     }
 
-    onValue(ref(db, ".info/connected"), (snapshot) => {
-      const connected = Boolean(snapshot.val());
-      connBadge.classList.toggle("online", connected);
-      connBadge.classList.toggle("offline", !connected);
-      connText.textContent = connected ? "Online" : "Offline";
-    });
+    function saveConfig(config) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        apiKey: config.apiKey,
+        databaseURL: config.databaseURL
+      }));
+      btnClearConfig.classList.remove("hidden");
+    }
 
-    onValue(ref(db, "/Ortam/Sicaklik"), (snapshot) => {
-      const val = snapshot.val();
-      if (typeof val === "number") {
-        tempValue.textContent = val.toFixed(1);
-        updateLastSeen();
+    function clearSavedConfig() {
+      localStorage.removeItem(STORAGE_KEY);
+      btnClearConfig.classList.add("hidden");
+      apiKeyInput.value = DEFAULT_FIREBASE_CONFIG.apiKey;
+      databaseUrlInput.value = DEFAULT_FIREBASE_CONFIG.databaseURL;
+      configDetails.open = !hasCompleteConfig(DEFAULT_FIREBASE_CONFIG);
+      showBanner(authError, "Saved Firebase configuration cleared.", "info");
+    }
+
+    function hasCompleteConfig(cfg) {
+      return Boolean(cfg && cfg.apiKey && cfg.databaseURL);
+    }
+
+    function getEffectiveConfig() {
+      const saved = loadSavedConfig();
+      if (hasCompleteConfig(saved)) return saved;
+      if (hasCompleteConfig(DEFAULT_FIREBASE_CONFIG)) return { ...DEFAULT_FIREBASE_CONFIG };
+      return {
+        apiKey: saved?.apiKey || DEFAULT_FIREBASE_CONFIG.apiKey || "",
+        databaseURL: saved?.databaseURL || DEFAULT_FIREBASE_CONFIG.databaseURL || ""
+      };
+    }
+
+    function showBanner(el, message, type = "error") {
+      el.textContent = message;
+      el.classList.remove("hidden", "info", "warning");
+      if (type === "info") el.classList.add("info");
+      if (type === "warning") el.classList.add("warning");
+    }
+
+    function hideBanner(el) {
+      el.textContent = "";
+      el.classList.add("hidden");
+      el.classList.remove("info", "warning");
+    }
+
+    function formatRelativeAge(ageMs) {
+      const seconds = Math.max(0, Math.floor(ageMs / 1000));
+      if (seconds < 60) return `${seconds}s ago`;
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function formatDeviceTimestamp(timestampMs, nowMs) {
+      const date = new Date(timestampMs);
+      const isToday = new Date(nowMs).toDateString() === date.toDateString();
+      const timeStr = isToday
+        ? date.toLocaleTimeString("en-US", { hour12: false })
+        : date.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+          });
+      return `${timeStr} (${formatRelativeAge(nowMs - timestampMs)})`;
+    }
+
+    function setStaleState(isStale) {
+      tempCard.classList.toggle("stale", isStale);
+      humCard.classList.toggle("stale", isStale);
+      tempStaleTag.classList.toggle("hidden", !isStale);
+      humStaleTag.classList.toggle("hidden", !isStale);
+    }
+
+    function updateLedButtons() {
+      const disabled = !dbConnected || isWritingLed;
+      btnLedOn.disabled = disabled;
+      btnLedOff.disabled = disabled;
+    }
+
+    function refreshDeviceStatus() {
+      dbStatus.classList.toggle("connected", dbConnected);
+      dbStatus.classList.toggle("disconnected", !dbConnected);
+      dbStatusText.textContent = dbConnected ? "DB Connected" : "DB Disconnected";
+      updateLedButtons();
+
+      const serverNow = Date.now() + serverTimeOffset;
+
+      if (!dbConnected) {
+        deviceBadge.className = "status-badge offline";
+        deviceStatusText.textContent = "Firebase Disconnected";
+        setStaleState(hasReading);
+        if (lastDeviceTimestamp !== null) {
+          lastUpdated.textContent = formatDeviceTimestamp(lastDeviceTimestamp, serverNow);
+        }
+        return;
       }
-    });
 
-    onValue(ref(db, "/Ortam/Nem"), (snapshot) => {
-      const val = snapshot.val();
-      if (typeof val === "number") {
-        humValue.textContent = val.toFixed(1);
-        updateLastSeen();
+      if (lastDeviceTimestamp === null) {
+        deviceBadge.className = "status-badge waiting";
+        deviceStatusText.textContent = hasReading ? "No timestamp" : "Waiting for device";
+        setStaleState(hasReading);
+        lastUpdated.textContent = "No timestamp yet";
+        return;
       }
-    });
 
-    onValue(ref(db, "/Led_Durumu"), (snapshot) => {
-      const raw = snapshot.val();
-      const state = typeof raw === "string" ? raw.replace(/"/g, "").trim().toLowerCase() : "";
-      const isOn = state === "acik";
-      ledIcon.classList.toggle("on", isOn);
-      ledStateText.textContent = isOn ? "On" : state === "kapali" ? "Off" : "Unknown";
-    });
+      const ageMs = serverNow - lastDeviceTimestamp;
+      const isOnline = ageMs <= DEVICE_TIMEOUT_MS;
+      deviceBadge.className = isOnline ? "status-badge online" : "status-badge offline";
+      deviceStatusText.textContent = isOnline ? "Device Online" : "Device Offline";
+      setStaleState(!isOnline);
+      lastUpdated.textContent = formatDeviceTimestamp(lastDeviceTimestamp, serverNow);
+    }
+
+    function resetTelemetry() {
+      dbConnected = false;
+      serverTimeOffset = 0;
+      lastDeviceTimestamp = null;
+      hasReading = false;
+      tempValue.textContent = "--";
+      humValue.textContent = "--";
+      ledIcon.classList.remove("on");
+      ledStateText.textContent = "Unknown";
+      lastUpdated.textContent = "No timestamp yet";
+      setStaleState(false);
+      hideBanner(dashboardNotice);
+      hideBanner(ledFeedback);
+      refreshDeviceStatus();
+    }
+
+    function detachDatabaseListeners() {
+      while (dbUnsubscribers.length > 0) {
+        const unsub = dbUnsubscribers.pop();
+        if (typeof unsub === "function") unsub();
+      }
+      if (statusInterval !== null) {
+        clearInterval(statusInterval);
+        statusInterval = null;
+      }
+    }
+
+    function formatDbError(err) {
+      const code = String(err?.code || "").toLowerCase();
+      if (code.includes("permission")) {
+        return "Access denied by Firebase rules for this account. Verify your UID is allowed in database.rules.json.";
+      }
+      return err?.message || "Database error occurred.";
+    }
+
+    function attachDatabaseListeners() {
+      detachDatabaseListeners();
+      resetTelemetry();
+
+      dbUnsubscribers.push(
+        onValue(ref(db, ".info/connected"), (snapshot) => {
+          dbConnected = Boolean(snapshot.val());
+          refreshDeviceStatus();
+        })
+      );
+
+      dbUnsubscribers.push(
+        onValue(ref(db, ".info/serverTimeOffset"), (snapshot) => {
+          const offset = snapshot.val();
+          if (typeof offset === "number" && Number.isFinite(offset)) {
+            serverTimeOffset = offset;
+            refreshDeviceStatus();
+          }
+        })
+      );
+
+      dbUnsubscribers.push(
+        onValue(
+          ref(db, "/Ortam"),
+          (snapshot) => {
+            hideBanner(dashboardNotice);
+            const data = snapshot.val();
+            if (!data || typeof data !== "object") {
+              hasReading = false;
+              lastDeviceTimestamp = null;
+              tempValue.textContent = "--";
+              humValue.textContent = "--";
+              refreshDeviceStatus();
+              return;
+            }
+
+            const hasTemp = typeof data.Sicaklik === "number";
+            const hasHum = typeof data.Nem === "number";
+            hasReading = hasTemp || hasHum;
+
+            if (hasTemp) tempValue.textContent = data.Sicaklik.toFixed(1);
+            if (hasHum) humValue.textContent = data.Nem.toFixed(1);
+
+            lastDeviceTimestamp =
+              typeof data.UpdatedAt === "number" && Number.isFinite(data.UpdatedAt)
+                ? data.UpdatedAt
+                : null;
+
+            refreshDeviceStatus();
+          },
+          (err) => {
+            showBanner(dashboardNotice, formatDbError(err));
+          }
+        )
+      );
+
+      dbUnsubscribers.push(
+        onValue(
+          ref(db, "/Led_Durumu"),
+          (snapshot) => {
+            const raw = snapshot.val();
+            const state = typeof raw === "string" ? raw.replace(/"/g, "").trim().toLowerCase() : "";
+            const isOn = state === "acik";
+            ledIcon.classList.toggle("on", isOn);
+            ledStateText.textContent = isOn ? "On" : state === "kapali" ? "Off" : "Unknown";
+          },
+          (err) => {
+            showBanner(ledFeedback, formatDbError(err));
+          }
+        )
+      );
+
+      statusInterval = setInterval(refreshDeviceStatus, 1000);
+    }
+
+    function showAuthView() {
+      detachDatabaseListeners();
+      resetTelemetry();
+      userEmailText.textContent = "";
+      dashboardSection.classList.add("hidden");
+      authSection.classList.remove("hidden");
+    }
+
+    function showDashboardView(user) {
+      hideBanner(authError);
+      passwordInput.value = "";
+      userEmailText.textContent = user.email || user.uid;
+      authSection.classList.add("hidden");
+      dashboardSection.classList.remove("hidden");
+      attachDatabaseListeners();
+    }
+
+    async function ensureFirebaseInitialized(config) {
+      const normalized = {
+        apiKey: config.apiKey.trim(),
+        databaseURL: config.databaseURL.trim()
+      };
+      const key = `${normalized.apiKey}|${normalized.databaseURL}`;
+
+      if (firebaseApp && activeConfigKey === key) {
+        return { auth, db };
+      }
+
+      detachDatabaseListeners();
+      if (authUnsubscribe) {
+        authUnsubscribe();
+        authUnsubscribe = null;
+      }
+      if (firebaseApp) {
+        await deleteApp(firebaseApp);
+        firebaseApp = null;
+        auth = null;
+        db = null;
+        activeConfigKey = "";
+      }
+
+      firebaseApp = initializeApp(normalized);
+      auth = getAuth(firebaseApp);
+      db = getDatabase(firebaseApp);
+      activeConfigKey = key;
+
+      authUnsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user) {
+          showDashboardView(user);
+        } else {
+          showAuthView();
+        }
+      });
+
+      return { auth, db };
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Invalid email or password.";
+      }
+      if (code === "auth/invalid-api-key") {
+        return "Invalid Firebase Web API Key. Check Firebase Project Configuration.";
+      }
+      if (code === "auth/too-many-requests") {
+        return "Too many failed sign-in attempts. Please wait and try again.";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Network error. Check your internet connection and database URL.";
+      }
+      return err?.message || "Failed to sign in.";
+    }
 
     async function setLedState(state) {
-      btnLedOn.disabled = true;
-      btnLedOff.disabled = true;
+      if (!db || !dbConnected) return;
+      hideBanner(ledFeedback);
+      isWritingLed = true;
+      updateLedButtons();
       try {
         await set(ref(db, "/Led_Durumu"), state);
       } catch (err) {
-        console.error("Failed to update LED state:", err);
-        alert("Failed to update LED state. Check your Firebase Realtime Database rules.");
+        showBanner(ledFeedback, formatDbError(err));
       } finally {
-        btnLedOn.disabled = false;
-        btnLedOff.disabled = false;
+        isWritingLed = false;
+        updateLedButtons();
       }
     }
 
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideBanner(authError);
+
+      const config = {
+        apiKey: apiKeyInput.value.trim(),
+        databaseURL: databaseUrlInput.value.trim()
+      };
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!hasCompleteConfig(config)) {
+        configDetails.open = true;
+        showBanner(authError, "Please enter both your Firebase Web API Key and Realtime Database URL.");
+        return;
+      }
+
+      if (!config.databaseURL.startsWith("https://")) {
+        configDetails.open = true;
+        showBanner(authError, "Realtime Database URL must start with https://.");
+        return;
+      }
+
+      btnSignIn.disabled = true;
+      btnSignIn.textContent = "Signing in...";
+
+      try {
+        const instance = await ensureFirebaseInitialized(config);
+        saveConfig(config);
+        configDetails.open = false;
+        await signInWithEmailAndPassword(instance.auth, email, password);
+      } catch (err) {
+        showBanner(authError, formatAuthError(err));
+      } finally {
+        btnSignIn.disabled = false;
+        btnSignIn.textContent = "Sign In";
+      }
+    });
+
+    btnClearConfig.addEventListener("click", async () => {
+      if (auth?.currentUser) {
+        await signOut(auth);
+      }
+      detachDatabaseListeners();
+      if (authUnsubscribe) {
+        authUnsubscribe();
+        authUnsubscribe = null;
+      }
+      if (firebaseApp) {
+        await deleteApp(firebaseApp);
+        firebaseApp = null;
+        auth = null;
+        db = null;
+        activeConfigKey = "";
+      }
+      clearSavedConfig();
+    });
+
+    btnSignOut.addEventListener("click", async () => {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+      } catch (err) {
+        showBanner(dashboardNotice, err?.message || "Failed to sign out.");
+      }
+    });
+
     btnLedOn.addEventListener("click", () => setLedState("acik"));
     btnLedOff.addEventListener("click", () => setLedState("kapali"));
+
+    const savedConfig = loadSavedConfig();
+    const initialConfig = getEffectiveConfig();
+    apiKeyInput.value = initialConfig.apiKey;
+    databaseUrlInput.value = initialConfig.databaseURL;
+
+    if (hasCompleteConfig(savedConfig)) {
+      btnClearConfig.classList.remove("hidden");
+    }
+
+    if (hasCompleteConfig(initialConfig)) {
+      configDetails.open = false;
+      ensureFirebaseInitialized(initialConfig).catch((err) => {
+        configDetails.open = true;
+        showBanner(authError, formatAuthError(err));
+      });
+    } else {
+      configDetails.open = true;
+    }
   </script>
 </body>
 </html>
