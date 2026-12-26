@@ -1,5 +1,16 @@
 ### ESP32 & Firebase Environment Monitor
 
+<p align="center">
+  <img alt="ESP32" src="https://img.shields.io/badge/ESP32-E7352C?logo=espressif&logoColor=white">
+  <img alt="C++ / Arduino" src="https://img.shields.io/badge/C%2B%2B-Arduino-00979D?logo=arduino&logoColor=white">
+  <img alt="DHT11" src="https://img.shields.io/badge/Sensor-DHT11-4A90E2">
+  <img alt="Firebase RTDB" src="https://img.shields.io/badge/Firebase-RTDB-FFCA28?logo=firebase&logoColor=black">
+  <img alt="HTML5 / JS" src="https://img.shields.io/badge/Web-HTML5%20%2F%20JS-E34F26?logo=html5&logoColor=white">
+  <br>
+  <img alt="Auth Email/Password" src="https://img.shields.io/badge/Auth-Email%2FPassword-111111">
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-brightgreen"></a>
+</p>
+
 A small IoT project built with an ESP32, a DHT11 sensor, and Firebase Realtime Database to track room temperature and humidity and toggle the onboard LED remotely from a browser.
 
 ### What it does
